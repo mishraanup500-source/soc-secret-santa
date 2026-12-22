@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SOC Holiday Secret Santa 2026</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at top, #13203b 0%, #090e1a 55%, #05070d 100%);
+      min-height: 100vh;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* Falling Snow */
+    .snowflake {
+      position: fixed;
+      top: -10px;
+      color: rgba(255, 255, 255, 0.75);
+      font-size: 1em;
+      user-select: none;
+      pointer-events: none;
+      z-index: 0;
+      animation: fall linear infinite;
+    }
+    @keyframes fall {
+      to { transform: translateY(105vh) rotate(360deg); }
+    }
+
+    /* Glass Card */
+    .glass {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Animated Gift Box */
+    .gift-bounce {
+      animation: bounce 2s infinite;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-10px) scale(1.04); }
+    }
+
+    .hidden-view { display: none !important; }
+  </style>
+</head>
+<body class="relative flex flex-col items-center justify-center p-4 md:p-8">
+
+  <!-- Snow Container -->
+  <div id="snow-container"></div>
+
+  <!-- Top Status Bar -->
+  <header class="relative z-10 w-full max-w-4xl flex flex-wrap items-center justify-between gap-3 mb-6">
+    <div class="flex items-center gap-2.5">
+      <span class="text-2xl">🛡️</span>
+      <div>
+        <h1 class="text-lg font-extrabold tracking-tight text-white leading-none">SOC Secret Santa</h1>
+        <p class="mono text-[11px] text-emerald-400 mt-0.5">THREAT LEVEL: FESTIVE // 2026</p>
+      </div>
+    </div>
+    <div class="mono text-xs px-3 py-1.5 rounded-full bg-slate-800/80 border border-slate-700 text-amber-300">
+      🎁 Budget: ₹500 – ₹1,000
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 1: PUBLIC DECOY SCREEN (When visiting base URL)      -->
+  <!-- ========================================================= -->
+  <main id="view-decoy" class="relative z-10 w-full max-w-xl glass rounded-2xl p-8 text-center hidden-view">
+    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/15 border border-red-500/30 text-red-300 mono text-xs mb-5">
+      <span class="w-2 h-2 rounded-full bg-red-400 animate-pulse"></span>
+      HTTP 403 // UNAUTHORIZED ACCESS
+    </div>
+    <div class="text-6xl mb-4">🎅🔒</div>
+    <h2 class="text-2xl font-extrabold text-white mb-2">Nice try, Analyst!</h2>
+    <p class="text-slate-300 text-sm leading-relaxed mb-6">
+      This terminal is restricted. You don't need to inspect the SOC firewall to find your Secret Santa match—simply open the <strong class="text-emerald-300">private encrypted link</strong> sent to you on WhatsApp.
+    </p>
+    <div class="mono text-xs text-left bg-slate-950/70 border border-slate-800 rounded-xl p-4 text-slate-400 space-y-1">
+      <p><span class="text-emerald-400">alert:</span> unauthorized_peeking_detected</p>
+      <p><span class="text-emerald-400">action:</span> block_and_dispense_coal</p>
+      <p><span class="text-emerald-400">tip:</span> check your WhatsApp for your personal link</p>
+    </div>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 2: PARTICIPANT TRIVIA + GIFT REVEAL (#reveal=...)    -->
+  <!-- ========================================================= -->
+  <main id="view-reveal" class="relative z-10 w-full max-w-lg glass rounded-2xl p-6 md:p-8 hidden-view">
+    <!-- Greeting -->
+    <div class="text-center mb-6">
+      <span class="mono text-xs text-cyan-300 uppercase tracking-widest">Encrypted Assignment</span>
+      <h2 class="text-2xl md:text-3xl font-extrabold text-white mt-1">
+        Hey, <span id="reveal-giver-name" class="text-amber-300">Analyst</span>! 👋
+      </h2>
+      <p class="text-slate-400 text-sm mt-1">Pass the quick SOC clearance check to unlock your Secret Santa match.</p>
+    </div>
+
+    <!-- Step A: SOC Trivia Gate -->
+    <div id="trivia-section" class="space-y-4">
+      <div class="bg-slate-900/80 border border-slate-700/80 rounded-xl p-4">
+        <p class="mono text-[11px] text-emerald-400 mb-1">SECURITY CLEARANCE QUESTION</p>
+        <p id="trivia-question" class="text-white font-semibold text-sm md:text-base"></p>
+      </div>
+      <div id="trivia-options" class="grid grid-cols-1 gap-2.5"></div>
+      <p id="trivia-feedback" class="text-xs text-center font-medium min-h-[18px]"></p>
+    </div>
+
+    <!-- Step B: Gift Box Unlock -->
+    <div id="gift-section" class="text-center hidden-view">
+      <p class="text-emerald-400 mono text-xs mb-4">✅ CLEARANCE GRANTED! TAP THE GIFT BOX</p>
+      <button id="open-gift-btn" class="gift-bounce mx-auto block text-8xl focus:outline-none hover:scale-110 transition-transform cursor-pointer">
+        🎁
+      </button>
+      <p class="text-slate-400 text-xs mt-4">Shhh… don't leak this in the team Slack/Teams!</p>
+    </div>
+
+    <!-- Step C: Final Match Reveal -->
+    <div id="match-section" class="text-center hidden-view">
+      <p class="mono text-xs text-amber-300 tracking-wider uppercase mb-2">🎉 Your Secret Santa Target Is</p>
+      <div class="bg-gradient-to-br from-emerald-500/20 to-cyan-500/10 border border-emerald-400/40 rounded-2xl p-6 my-4">
+        <div id="reveal-receiver-name" class="text-4xl font-extrabold text-white tracking-tight"></div>
+      </div>
+      <div class="grid grid-cols-2 gap-3 text-left mono text-xs mt-5">
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3">
+          <span class="text-slate-400 block">Budget Range</span>
+          <span class="text-amber-300 font-bold text-sm">₹500 – ₹1,000</span>
+        </div>
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3">
+          <span class="text-slate-400 block">Classification</span>
+          <span class="text-red-300 font-bold text-sm">TOP SECRET</span>
+        </div>
+      </div>
+      <p class="text-slate-400 text-xs mt-5">Screenshot this or keep your WhatsApp link handy so you don't forget!</p>
+    </div>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 3: ORGANIZER LOGIN (#admin)                          -->
+  <!-- ========================================================= -->
+  <main id="view-admin-login" class="relative z-10 w-full max-w-md glass rounded-2xl p-8 text-center hidden-view">
+    <div class="text-4xl mb-3">🔐</div>
+    <h2 class="text-2xl font-extrabold text-white mb-1">Organizer Terminal</h2>
+    <p class="text-slate-400 text-xs mono mb-6">SHA-256 AUTHENTICATION REQUIRED</p>
+    <form id="admin-login-form" class="space-y-3">
+      <input
+        id="admin-pass-input"
+        type="password"
+        placeholder="Enter Organizer Passphrase"
+        class="w-full px-4 py-3 rounded-xl bg-slate-950/80 border border-slate-700 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-emerald-400"
+        required
+      />
+      <button
+        type="submit"
+        class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition cursor-pointer"
+      >
+        Authenticate
+      </button>
+    </form>
+    <p id="admin-login-error" class="text-red-400 text-xs mt-3 min-h-[16px]"></p>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 4: ORGANIZER DASHBOARD (Unlocked)                    -->
+  <!-- ========================================================= -->
+  <main id="view-admin-panel" class="relative z-10 w-full max-w-4xl space-y-6 hidden-view">
+    <!-- Controls Card -->
+    <section class="glass rounded-2xl p-6">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+        <div>
+          <h2 class="text-xl font-extrabold text-white">Organizer Command Center</h2>
+          <p class="text-slate-400 text-xs mono mt-0.5">20 Participants • Zero Self-Matches • Single-Cycle Loop</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="generate-btn" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition cursor-pointer">
+            🎲 Generate / Reshuffle Matches
+          </button>
+          <button id="copy-all-btn" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-semibold text-xs transition cursor-pointer">
+            📋 Copy All Links
+          </button>
+          <button id="logout-btn" class="px-3 py-2 rounded-xl bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 text-red-200 font-semibold text-xs transition cursor-pointer">
+            Lock
+          </button>
+        </div>
+      </div>
+
+      <!-- Editable Base URL -->
+      <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center gap-3 text-xs">
+        <span class="mono text-slate-400">Live Base URL:</span>
+        <input id="base-url-input" type="text" class="flex-1 min-w-[200px] bg-transparent text-cyan-300 mono focus:outline-none" />
+      </div>
+    </section>
+
+    <!-- Matches Table -->
+    <section class="glass rounded-2xl p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">WhatsApp Dispatch List</h3>
+        <span id="sent-counter" class="mono text-xs text-emerald-400">0 / 20 Sent</span>
+      </div>
+      <div id="matches-list" class="space-y-2.5 max-h-[60vh] overflow-y-auto pr-1"></div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // CONFIGURATION (Change the password hash before deploying!)
+    // Default passphrase is:  SOC2026
+    // To generate your own SHA-256 hash:
+    //   Mac/Linux: echo -n "YourPassword" | sha256sum
+    //   Windows PowerShell: (Get-FileHash -InputStream ([IO.MemoryStream]::new([Text.Encoding]::UTF8.GetBytes("YourPassword"))) -Algorithm SHA256).Hash.ToLower()
+    // =========================================================================
+    const ORGANIZER_HASH = "1bace463fe60bc5d431dc73e2f0ba8fab77c28dbfb3b41a1096d8cd30b4e756b";
+
+    const PARTICIPANTS = [
+      "Sagar", "Sai", "Pallavi", "Durga", "Anup",
+      "Ankit", "Vamsi", "Pranay", "Shiva", "Karthik",
+      "Sanjay", "Saddam", "Siddarth", "Punith", "Pragathi",
+      "Reyan", "Ahamed", "Rakshith", "Darshith", "Ajith"
+    ];
+
+    const TRIVIA_BANK = [
+      {
+        q: "In the MITRE ATT&CK framework, which tactic focuses on keeping a foothold in a compromised environment?",
+        options: ["Persistence", "Exfiltration", "Reconnaissance", "Impact"],
+        answer: 0
+      },
+      {
+        q: "Which HTTP status code means 'Too Many Requests' (often seen during brute-force or scraping spikes)?",
+        options: ["401", "403", "429", "502"],
+        answer: 2
+      },
+      {
+        q: "What is the main difference between a False Positive and a False Negative in a SOC alert?",
+        options: [
+          "False Positive is benign flagged as malicious; False Negative is malicious missed by detection",
+          "False Positive is high severity; False Negative is low severity",
+          "False Positive happens on endpoints; False Negative happens on firewalls",
+          "They mean the exact same thing"
+        ],
+        answer: 0
+      },
+      {
+        q: "Which port is standardly used for encrypted HTTPS traffic?",
+        options: ["22", "53", "80", "443"],
+        answer: 3
+      },
+      {
+        q: "During incident response, which phase comes immediately AFTER 'Detection & Analysis' in the NIST model?",
+        options: ["Preparation", "Containment, Eradication & Recovery", "Post-Incident Activity", "Alert Suppression"],
+        answer: 1
+      }
+    ];
+
+    const STORAGE_KEY = "soc_secret_santa_2026_matches";
+    const SENT_KEY = "soc_secret_santa_2026_sent";
+
+    // Snow effect
+    (function createSnow() {
+      const container = document.getElementById("snow-container");
+      const flakes = ["❄", "❅", "❆", "•"];
+      for (let i = 0; i < 28; i++) {
+        const el = document.createElement("div");
+        el.className = "snowflake";
+        el.textContent = flakes[i % flakes.length];
+        el.style.left = Math.random() * 100 + "vw";
+        el.style.opacity = (Math.random() * 0.6 + 0.2).toFixed(2);
+        el.style.fontSize = (Math.random() * 10 + 10) + "px";
+        el.style.animationDuration = (Math.random() * 8 + 7) + "s";
+        el.style.animationDelay = (Math.random() * 8) + "s";
+        container.appendChild(el);
+      }
+    })();
+
+    // Helpers
+    async function sha256(text) {
+      const data = new TextEncoder().encode(text);
+      const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function encodePayload(giver, receiver) {
+      const raw = JSON.stringify({ g: giver, r: receiver });
+      return btoa(unescape(encodeURIComponent(raw)));
+    }
+
+    function decodePayload(encoded) {
+      try {
+        const raw = decodeURIComponent(escape(atob(encoded)));
+        const obj = JSON.parse(raw);
+        if (obj.g && obj.r) return obj;
+      } catch (e) {}
+      return null;
+    }
+
+    // Fisher-Yates shuffle into a single cycle so everyone gives & receives once with zero self-matches
+    function generateSingleCycle(names) {
+      const pool = [...names];
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      return pool.map((giver, idx) => ({
+        giver,
+        receiver: pool[(idx + 1) % pool.length]
+      }));
+    }
+
+    // Router
+    function showView(id) {
+      ["view-decoy", "view-reveal", "view-admin-login", "view-admin-panel"].forEach(v => {
+        document.getElementById(v).classList.add("hidden-view");
+      });
+      document.getElementById(id).classList.remove("hidden-view");
+    }
+
+    function route() {
+      const hash = window.location.hash || "";
+      if (hash.startsWith("#reveal=")) {
+        const payload = decodePayload(hash.replace("#reveal=", ""));
+        if (payload) {
+          initRevealView(payload.g, payload.r);
+          return;
+        }
+      }
+      if (hash === "#admin") {
+        if (sessionStorage.getItem("soc_admin_auth") === "true") {
+          initAdminPanel();
+        } else {
+          showView("view-admin-login");
+        }
+        return;
+      }
+      showView("view-decoy");
+    }
+
+    // Reveal View Logic
+    function initRevealView(giver, receiver) {
+      showView("view-reveal");
+      document.getElementById("reveal-giver-name").textContent = giver;
+      document.getElementById("reveal-receiver-name").textContent = receiver;
+
+      document.getElementById("trivia-section").classList.remove("hidden-view");
+      document.getElementById("gift-section").classList.add("hidden-view");
+      document.getElementById("match-section").classList.add("hidden-view");
+      document.getElementById("trivia-feedback").textContent = "";
+
+      // Pick a consistent trivia question per participant
+      const trivia = TRIVIA_BANK[giver.length % TRIVIA_BANK.length];
+      document.getElementById("trivia-question").textContent = trivia.q;
+
+      const optionsBox = document.getElementById("trivia-options");
+      optionsBox.innerHTML = "";
+      trivia.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "w-full text-left px-4 py-3 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-sm text-slate-200 transition cursor-pointer";
+        btn.textContent = opt;
+        btn.onclick = () => {
+          const fb = document.getElementById("trivia-feedback");
+          if (idx === trivia.answer) {
+            fb.className = "text-xs text-center font-medium text-emerald-400";
+            fb.textContent = "✅ Spot on! Unlocking your gift box...";
+            setTimeout(() => {
+              document.getElementById("trivia-section").classList.add("hidden-view");
+              document.getElementById("gift-section").classList.remove("hidden-view");
+            }, 600);
+          } else {
+            fb.className = "text-xs text-center font-medium text-red-400";
+            fb.textContent = "❌ False positive! Try another option.";
+          }
+        };
+        optionsBox.appendChild(btn);
+      });
+
+      document.getElementById("open-gift-btn").onclick = () => {
+        document.getElementById("gift-section").classList.add("hidden-view");
+        document.getElementById("match-section").classList.remove("hidden-view");
+        if (window.confetti) {
+          confetti({ particleCount: 140, spread: 80, origin: { y: 0.6 } });
+        }
+      };
+    }
+
+    // Admin Login Logic
+    document.getElementById("admin-login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("admin-pass-input").value;
+      const hash = await sha256(input);
+      const err = document.getElementById("admin-login-error");
+      if (hash === ORGANIZER_HASH) {
+        sessionStorage.setItem("soc_admin_auth", "true");
+        err.textContent = "";
+        initAdminPanel();
+      } else {
+        err.textContent = "Access Denied: Invalid passphrase hash.";
+      }
+    });
+
+    // Admin Panel Logic
+    function getBaseUrl() {
+      return document.getElementById("base-url-input").value.trim().split("#")[0];
+    }
+
+    function loadMatches() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) return JSON.parse(saved);
+      const created = generateSingleCycle(PARTICIPANTS);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(created));
+      return created;
+    }
+
+    function loadSent() {
+      const saved = localStorage.getItem(SENT_KEY);
+      return saved ? JSON.parse(saved) : {};
+    }
+
+    function renderMatches() {
+      const matches = loadMatches();
+      const sent = loadSent();
+      const baseUrl = getBaseUrl();
+      const list = document.getElementById("matches-list");
+      list.innerHTML = "";
+
+      let sentCount = 0;
+      matches.forEach(({ giver, receiver }) => {
+        const isSent = !!sent[giver];
+        if (isSent) sentCount++;
+        const link = `${baseUrl}#reveal=${encodePayload(giver, receiver)}`;
+        const msg = `🎅🎄 *SOC Team Secret Santa 2026* 🛡️\n\nHi *${giver}*! Your Secret Santa match is locked and encrypted.\n💰 *Budget:* ₹500 – ₹1,000\n\nTap your private link, answer the SOC trivia question, and reveal who you're gifting:\n${link}`;
+        const waUrl = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+
+        const row = document.createElement("div");
+        row.className = "flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-900/75 border border-slate-800";
+        row.innerHTML = `
+          <div class="flex items-center gap-3">
+            <span class="w-2.5 h-2.5 rounded-full ${isSent ? "bg-emerald-400" : "bg-slate-600"}"></span>
+            <div>
+              <p class="text-sm font-bold text-white">${giver}</p>
+              <p class="mono text-[11px] text-slate-500">Match assigned (hidden)</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button data-copy="${link}" class="copy-one px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 cursor-pointer">Copy Link</button>
+            <a href="${waUrl}" target="_blank" data-giver="${giver}" class="wa-btn px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white">
+              ${isSent ? "Sent ✓ (Resend)" : "Send on WhatsApp"}
+            </a>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+
+      document.getElementById("sent-counter").textContent = `${sentCount} / ${matches.length} Sent`;
+
+      document.querySelectorAll(".copy-one").forEach(btn => {
+        btn.onclick = () => {
+          navigator.clipboard.writeText(btn.dataset.copy);
+          btn.textContent = "Copied!";
+          setTimeout(() => btn.textContent = "Copy Link", 1200);
+        };
+      });
+
+      document.querySelectorAll(".wa-btn").forEach(a => {
+        a.onclick = () => {
+          const updated = loadSent();
+          updated[a.dataset.giver] = true;
+          localStorage.setItem(SENT_KEY, JSON.stringify(updated));
+          setTimeout(renderMatches, 200);
+        };
+      });
+    }
+
+    function initAdminPanel() {
+      showView("view-admin-panel");
+      document.getElementById("base-url-input").value = window.location.href.split("#")[0];
+      renderMatches();
+    }
+
+    document.getElementById("generate-btn").onclick = () => {
+      if (!confirm("Generate a brand-new set of 20 Secret Santa matches? This will replace existing links.")) return;
+      const fresh = generateSingleCycle(PARTICIPANTS);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+      localStorage.removeItem(SENT_KEY);
+      renderMatches();
+    };
+
+    document.getElementById("copy-all-btn").onclick = () => {
+      const matches = loadMatches();
+      const baseUrl = getBaseUrl();
+      const text = matches.map(m => `${m.giver}: ${baseUrl}#reveal=${encodePayload(m.giver, m.receiver)}`).join("\n");
+      navigator.clipboard.writeText(text);
+      const btn = document.getElementById("copy-all-btn");
+      btn.textContent = "✓ Copied All 20!";
+      setTimeout(() => btn.textContent = "📋 Copy All Links", 1500);
+    };
+
+    document.getElementById("logout-btn").onclick = () => {
+      sessionStorage.removeItem("soc_admin_auth");
+      window.location.hash = "";
+    };
+
+    document.getElementById("base-url-input").addEventListener("input", renderMatches);
+    window.addEventListener("hashchange", route);
+    route();
+  </script>
+</body>
+</html>
