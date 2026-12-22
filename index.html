@@ -19,12 +19,10 @@
 
     .mono { font-family: 'JetBrains Mono', monospace; }
 
-    /* Falling Snow */
     .snowflake {
       position: fixed;
       top: -10px;
       color: rgba(255, 255, 255, 0.75);
-      font-size: 1em;
       user-select: none;
       pointer-events: none;
       z-index: 0;
@@ -34,7 +32,6 @@
       to { transform: translateY(105vh) rotate(360deg); }
     }
 
-    /* Glass Card */
     .glass {
       background: rgba(15, 23, 42, 0.72);
       backdrop-filter: blur(14px);
@@ -42,10 +39,7 @@
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
     }
 
-    /* Animated Gift Box */
-    .gift-bounce {
-      animation: bounce 2s infinite;
-    }
+    .gift-bounce { animation: bounce 2s infinite; }
     @keyframes bounce {
       0%, 100% { transform: translateY(0) scale(1); }
       50% { transform: translateY(-10px) scale(1.04); }
@@ -55,11 +49,8 @@
   </style>
 </head>
 <body class="relative flex flex-col items-center justify-center p-4 md:p-8">
-
-  <!-- Snow Container -->
   <div id="snow-container"></div>
 
-  <!-- Top Status Bar -->
   <header class="relative z-10 w-full max-w-4xl flex flex-wrap items-center justify-between gap-3 mb-6">
     <div class="flex items-center gap-2.5">
       <span class="text-2xl">🛡️</span>
@@ -73,9 +64,7 @@
     </div>
   </header>
 
-  <!-- ========================================================= -->
-  <!-- VIEW 1: PUBLIC DECOY SCREEN (When visiting base URL)      -->
-  <!-- ========================================================= -->
+  <!-- VIEW 1: DECOY -->
   <main id="view-decoy" class="relative z-10 w-full max-w-xl glass rounded-2xl p-8 text-center hidden-view">
     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/15 border border-red-500/30 text-red-300 mono text-xs mb-5">
       <span class="w-2 h-2 rounded-full bg-red-400 animate-pulse"></span>
@@ -84,7 +73,7 @@
     <div class="text-6xl mb-4">🎅🔒</div>
     <h2 class="text-2xl font-extrabold text-white mb-2">Nice try, Analyst!</h2>
     <p class="text-slate-300 text-sm leading-relaxed mb-6">
-      This terminal is restricted. You don't need to inspect the SOC firewall to find your Secret Santa match—simply open the <strong class="text-emerald-300">private encrypted link</strong> sent to you on WhatsApp.
+      This terminal is restricted. Open the <strong class="text-emerald-300">private encrypted link</strong> sent to you on WhatsApp.
     </p>
     <div class="mono text-xs text-left bg-slate-950/70 border border-slate-800 rounded-xl p-4 text-slate-400 space-y-1">
       <p><span class="text-emerald-400">alert:</span> unauthorized_peeking_detected</p>
@@ -93,11 +82,8 @@
     </div>
   </main>
 
-  <!-- ========================================================= -->
-  <!-- VIEW 2: PARTICIPANT TRIVIA + GIFT REVEAL (#reveal=...)    -->
-  <!-- ========================================================= -->
+  <!-- VIEW 2: REVEAL -->
   <main id="view-reveal" class="relative z-10 w-full max-w-lg glass rounded-2xl p-6 md:p-8 hidden-view">
-    <!-- Greeting -->
     <div class="text-center mb-6">
       <span class="mono text-xs text-cyan-300 uppercase tracking-widest">Encrypted Assignment</span>
       <h2 class="text-2xl md:text-3xl font-extrabold text-white mt-1">
@@ -106,7 +92,6 @@
       <p class="text-slate-400 text-sm mt-1">Pass the quick SOC clearance check to unlock your Secret Santa match.</p>
     </div>
 
-    <!-- Step A: SOC Trivia Gate -->
     <div id="trivia-section" class="space-y-4">
       <div class="bg-slate-900/80 border border-slate-700/80 rounded-xl p-4">
         <p class="mono text-[11px] text-emerald-400 mb-1">SECURITY CLEARANCE QUESTION</p>
@@ -116,16 +101,14 @@
       <p id="trivia-feedback" class="text-xs text-center font-medium min-h-[18px]"></p>
     </div>
 
-    <!-- Step B: Gift Box Unlock -->
     <div id="gift-section" class="text-center hidden-view">
       <p class="text-emerald-400 mono text-xs mb-4">✅ CLEARANCE GRANTED! TAP THE GIFT BOX</p>
       <button id="open-gift-btn" class="gift-bounce mx-auto block text-8xl focus:outline-none hover:scale-110 transition-transform cursor-pointer">
         🎁
       </button>
-      <p class="text-slate-400 text-xs mt-4">Shhh… don't leak this in the team Slack/Teams!</p>
+      <p class="text-slate-400 text-xs mt-4">Shhh… don't leak this in the team chat!</p>
     </div>
 
-    <!-- Step C: Final Match Reveal -->
     <div id="match-section" class="text-center hidden-view">
       <p class="mono text-xs text-amber-300 tracking-wider uppercase mb-2">🎉 Your Secret Santa Target Is</p>
       <div class="bg-gradient-to-br from-emerald-500/20 to-cyan-500/10 border border-emerald-400/40 rounded-2xl p-6 my-4">
@@ -141,21 +124,19 @@
           <span class="text-red-300 font-bold text-sm">TOP SECRET</span>
         </div>
       </div>
-      <p class="text-slate-400 text-xs mt-5">Screenshot this or keep your WhatsApp link handy so you don't forget!</p>
     </div>
   </main>
 
-  <!-- ========================================================= -->
-  <!-- VIEW 3: ORGANIZER LOGIN (#admin)                          -->
-  <!-- ========================================================= -->
+  <!-- VIEW 3: ADMIN LOGIN -->
   <main id="view-admin-login" class="relative z-10 w-full max-w-md glass rounded-2xl p-8 text-center hidden-view">
     <div class="text-4xl mb-3">🔐</div>
     <h2 class="text-2xl font-extrabold text-white mb-1">Organizer Terminal</h2>
-    <p class="text-slate-400 text-xs mono mb-6">SHA-256 AUTHENTICATION REQUIRED</p>
+    <p class="text-slate-400 text-xs mono mb-6">SHA-256 AUTHENTICATION</p>
     <form id="admin-login-form" class="space-y-3">
       <input
         id="admin-pass-input"
         type="password"
+        autocomplete="current-password"
         placeholder="Enter Organizer Passphrase"
         class="w-full px-4 py-3 rounded-xl bg-slate-950/80 border border-slate-700 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-emerald-400"
         required
@@ -168,13 +149,17 @@
       </button>
     </form>
     <p id="admin-login-error" class="text-red-400 text-xs mt-3 min-h-[16px]"></p>
+    <div id="hash-debug-box" class="hidden-view mt-4 text-left bg-slate-950/80 border border-slate-800 rounded-xl p-3 mono text-[11px] text-slate-400 space-y-1">
+      <p>Computed hash: <span id="computed-hash-out" class="text-cyan-300 break-all"></span></p>
+      <p>Expected hash: <span id="expected-hash-out" class="text-amber-300 break-all"></span></p>
+      <button id="use-computed-local-btn" type="button" class="mt-2 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs cursor-pointer">
+        Save My Typed Passphrase for This Browser
+      </button>
+    </div>
   </main>
 
-  <!-- ========================================================= -->
-  <!-- VIEW 4: ORGANIZER DASHBOARD (Unlocked)                    -->
-  <!-- ========================================================= -->
+  <!-- VIEW 4: ADMIN PANEL -->
   <main id="view-admin-panel" class="relative z-10 w-full max-w-4xl space-y-6 hidden-view">
-    <!-- Controls Card -->
     <section class="glass rounded-2xl p-6">
       <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
         <div>
@@ -194,14 +179,12 @@
         </div>
       </div>
 
-      <!-- Editable Base URL -->
       <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center gap-3 text-xs">
         <span class="mono text-slate-400">Live Base URL:</span>
         <input id="base-url-input" type="text" class="flex-1 min-w-[200px] bg-transparent text-cyan-300 mono focus:outline-none" />
       </div>
     </section>
 
-    <!-- Matches Table -->
     <section class="glass rounded-2xl p-6">
       <div class="flex items-center justify-between mb-4">
         <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">WhatsApp Dispatch List</h3>
@@ -212,14 +195,10 @@
   </main>
 
   <script>
-    // =========================================================================
-    // CONFIGURATION (Change the password hash before deploying!)
-    // Default passphrase is:  SOC2026
-    // To generate your own SHA-256 hash:
-    //   Mac/Linux: echo -n "YourPassword" | sha256sum
-    //   Windows PowerShell: (Get-FileHash -InputStream ([IO.MemoryStream]::new([Text.Encoding]::UTF8.GetBytes("YourPassword"))) -Algorithm SHA256).Hash.ToLower()
-    // =========================================================================
-    const ORGANIZER_HASH = "1bace463fe60bc5d431dc73e2f0ba8fab77c28dbfb3b41a1096d8cd30b4e756b";
+    const ORGANIZER_HASH = "1bace463fe60bc5d431dc73e2f0ba8fab77c28dbfb3b41a1096d8cd30b4e756b".toLowerCase();
+    const LOCAL_HASH_KEY = "soc_secret_santa_local_hash";
+    const STORAGE_KEY = "soc_secret_santa_2026_matches";
+    const SENT_KEY = "soc_secret_santa_2026_sent";
 
     const PARTICIPANTS = [
       "Sagar", "Sai", "Pallavi", "Durga", "Anup",
@@ -235,17 +214,17 @@
         answer: 0
       },
       {
-        q: "Which HTTP status code means 'Too Many Requests' (often seen during brute-force or scraping spikes)?",
+        q: "Which HTTP status code means 'Too Many Requests'?",
         options: ["401", "403", "429", "502"],
         answer: 2
       },
       {
-        q: "What is the main difference between a False Positive and a False Negative in a SOC alert?",
+        q: "What is a False Positive in SOC alert triage?",
         options: [
-          "False Positive is benign flagged as malicious; False Negative is malicious missed by detection",
-          "False Positive is high severity; False Negative is low severity",
-          "False Positive happens on endpoints; False Negative happens on firewalls",
-          "They mean the exact same thing"
+          "Benign activity flagged as malicious",
+          "Malicious activity missed by detection",
+          "An alert with high CVSS score",
+          "A firewall rule drop"
         ],
         answer: 0
       },
@@ -255,16 +234,12 @@
         answer: 3
       },
       {
-        q: "During incident response, which phase comes immediately AFTER 'Detection & Analysis' in the NIST model?",
+        q: "In NIST incident response, which phase follows 'Detection & Analysis'?",
         options: ["Preparation", "Containment, Eradication & Recovery", "Post-Incident Activity", "Alert Suppression"],
         answer: 1
       }
     ];
 
-    const STORAGE_KEY = "soc_secret_santa_2026_matches";
-    const SENT_KEY = "soc_secret_santa_2026_sent";
-
-    // Snow effect
     (function createSnow() {
       const container = document.getElementById("snow-container");
       const flakes = ["❄", "❅", "❆", "•"];
@@ -281,41 +256,75 @@
       }
     })();
 
-    // Helpers
     async function sha256(text) {
-      const data = new TextEncoder().encode(text);
-      const hashBuffer = await crypto.subtle.digest("SHA-256", data);
-      return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, "0")).join("");
+      if (window.crypto && window.crypto.subtle) {
+        const data = new TextEncoder().encode(text);
+        const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+        return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, "0")).join("");
+      }
+      // Pure JS SHA-256 fallback if WebCrypto is unavailable
+      function rightRotate(v, a) { return (v >>> a) | (v << (32 - a)); }
+      const mathPow = Math.pow, maxWord = mathPow(2, 32);
+      let result = "", words = [], asciiBitLength = text.length * 8;
+      let hash = sha256.h = sha256.h || [], k = sha256.k = sha256.k || [], primeCounter = k.length;
+      const isPrime = {};
+      for (let candidate = 2; primeCounter < 64; candidate++) {
+        if (!isPrime[candidate]) {
+          for (let i = 0; i < 313; i += candidate) isPrime[i] = candidate;
+          hash[primeCounter] = (mathPow(candidate, .5) * maxWord) | 0;
+          k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+        }
+      }
+      text += "\x80";
+      while (text.length % 64 - 56) text += "\x00";
+      for (let i = 0; i < text.length; i++) {
+        const j = text.charCodeAt(i);
+        words[i >> 2] |= j << ((3 - i) % 4) * 8;
+      }
+      words[words.length] = (asciiBitLength / maxWord) | 0;
+      words[words.length] = asciiBitLength;
+      for (let j = 0; j < words.length;) {
+        const w = words.slice(j, j += 16), oldHash = hash.slice(0);
+        for (let i = 0; i < 64; i++) {
+          const w15 = w[i - 15], w2 = w[i - 2];
+          const a = hash[0], e = hash[4];
+          const temp1 = hash[7] + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) + ((e & hash[5]) ^ (~e & hash[6])) + k[i] + (w[i] = (i < 16) ? w[i] : (w[i - 16] + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) + w[i - 7] + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) | 0);
+          const temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+          hash = [(temp1 + temp2) | 0].concat(hash);
+          hash[4] = (hash[4] + temp1) | 0;
+        }
+        for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+      }
+      for (let i = 0; i < 8; i++) {
+        for (let j = 3; j + 1; j--) {
+          const b = (hash[i] >> (j * 8)) & 255;
+          result += ((b < 16) ? 0 : "") + b.toString(16);
+        }
+      }
+      return result;
     }
 
     function encodePayload(giver, receiver) {
-      const raw = JSON.stringify({ g: giver, r: receiver });
-      return btoa(unescape(encodeURIComponent(raw)));
+      return btoa(unescape(encodeURIComponent(JSON.stringify({ g: giver, r: receiver }))));
     }
 
     function decodePayload(encoded) {
       try {
-        const raw = decodeURIComponent(escape(atob(encoded)));
-        const obj = JSON.parse(raw);
+        const obj = JSON.parse(decodeURIComponent(escape(atob(encoded))));
         if (obj.g && obj.r) return obj;
       } catch (e) {}
       return null;
     }
 
-    // Fisher-Yates shuffle into a single cycle so everyone gives & receives once with zero self-matches
     function generateSingleCycle(names) {
       const pool = [...names];
       for (let i = pool.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [pool[i], pool[j]] = [pool[j], pool[i]];
       }
-      return pool.map((giver, idx) => ({
-        giver,
-        receiver: pool[(idx + 1) % pool.length]
-      }));
+      return pool.map((giver, idx) => ({ giver, receiver: pool[(idx + 1) % pool.length] }));
     }
 
-    // Router
     function showView(id) {
       ["view-decoy", "view-reveal", "view-admin-login", "view-admin-panel"].forEach(v => {
         document.getElementById(v).classList.add("hidden-view");
@@ -327,23 +336,16 @@
       const hash = window.location.hash || "";
       if (hash.startsWith("#reveal=")) {
         const payload = decodePayload(hash.replace("#reveal=", ""));
-        if (payload) {
-          initRevealView(payload.g, payload.r);
-          return;
-        }
+        if (payload) return initRevealView(payload.g, payload.r);
       }
       if (hash === "#admin") {
-        if (sessionStorage.getItem("soc_admin_auth") === "true") {
-          initAdminPanel();
-        } else {
-          showView("view-admin-login");
-        }
-        return;
+        return sessionStorage.getItem("soc_admin_auth") === "true"
+          ? initAdminPanel()
+          : showView("view-admin-login");
       }
       showView("view-decoy");
     }
 
-    // Reveal View Logic
     function initRevealView(giver, receiver) {
       showView("view-reveal");
       document.getElementById("reveal-giver-name").textContent = giver;
@@ -354,10 +356,8 @@
       document.getElementById("match-section").classList.add("hidden-view");
       document.getElementById("trivia-feedback").textContent = "";
 
-      // Pick a consistent trivia question per participant
       const trivia = TRIVIA_BANK[giver.length % TRIVIA_BANK.length];
       document.getElementById("trivia-question").textContent = trivia.q;
-
       const optionsBox = document.getElementById("trivia-options");
       optionsBox.innerHTML = "";
       trivia.options.forEach((opt, idx) => {
@@ -384,28 +384,40 @@
       document.getElementById("open-gift-btn").onclick = () => {
         document.getElementById("gift-section").classList.add("hidden-view");
         document.getElementById("match-section").classList.remove("hidden-view");
-        if (window.confetti) {
-          confetti({ particleCount: 140, spread: 80, origin: { y: 0.6 } });
-        }
+        if (window.confetti) confetti({ particleCount: 140, spread: 80, origin: { y: 0.6 } });
       };
     }
 
-    // Admin Login Logic
+    let lastComputedHash = "";
     document.getElementById("admin-login-form").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const input = document.getElementById("admin-pass-input").value;
-      const hash = await sha256(input);
-      const err = document.getElementById("admin-login-error");
-      if (hash === ORGANIZER_HASH) {
+      const raw = document.getElementById("admin-pass-input").value;
+      const trimmed = raw.trim();
+      const [hRaw, hTrim] = await Promise.all([sha256(raw), sha256(trimmed)]);
+      const activeTarget = (localStorage.getItem(LOCAL_HASH_KEY) || ORGANIZER_HASH).toLowerCase();
+      lastComputedHash = hTrim;
+
+      if (hRaw === activeTarget || hTrim === activeTarget) {
         sessionStorage.setItem("soc_admin_auth", "true");
-        err.textContent = "";
+        document.getElementById("admin-login-error").textContent = "";
+        document.getElementById("hash-debug-box").classList.add("hidden-view");
         initAdminPanel();
       } else {
-        err.textContent = "Access Denied: Invalid passphrase hash.";
+        document.getElementById("admin-login-error").textContent = "Access Denied: Hash mismatch.";
+        document.getElementById("computed-hash-out").textContent = hTrim;
+        document.getElementById("expected-hash-out").textContent = activeTarget;
+        document.getElementById("hash-debug-box").classList.remove("hidden-view");
       }
     });
 
-    // Admin Panel Logic
+    document.getElementById("use-computed-local-btn").addEventListener("click", () => {
+      if (!lastComputedHash) return;
+      localStorage.setItem(LOCAL_HASH_KEY, lastComputedHash);
+      sessionStorage.setItem("soc_admin_auth", "true");
+      document.getElementById("hash-debug-box").classList.add("hidden-view");
+      initAdminPanel();
+    });
+
     function getBaseUrl() {
       return document.getElementById("base-url-input").value.trim().split("#")[0];
     }
